@@ -3,9 +3,11 @@ package main
 import (
 	"cmp"
 	"context"
+	"fmt"
 	"log"
 	"os"
 	"slices"
+	"strings"
 
 	scalibr "github.com/google/osv-scalibr"
 	scalibrfs "github.com/google/osv-scalibr/fs"
@@ -15,6 +17,10 @@ import (
 	"github.com/olekukonko/tablewriter"
 	"github.com/olekukonko/tablewriter/renderer"
 	"github.com/olekukonko/tablewriter/tw"
+	gocvss20 "github.com/pandatix/go-cvss/20"
+	gocvss30 "github.com/pandatix/go-cvss/30"
+	gocvss31 "github.com/pandatix/go-cvss/31"
+	gocvss40 "github.com/pandatix/go-cvss/40"
 )
 
 func main() {
@@ -88,11 +94,51 @@ func main() {
 			table.Append([]string{
 				vuln.Package.Name,
 				vuln.Vulnerability.Id,
-				severity.Score,
+				fmt.Sprintf("%.1f (%s)", calculate(severity.Score), severity.Type),
 			})
 		}
 	}
 
 	table.Render()
 	//#endregion
+}
+
+func calculate(vector string) float64 {
+	switch {
+	default:
+		cvss, err := gocvss20.ParseVector(vector)
+
+		if err != nil {
+			log.Panic(err)
+		}
+
+		return cvss.BaseScore()
+
+	case strings.HasPrefix(vector, "CVSS:3.0"):
+		cvss, err := gocvss30.ParseVector(vector)
+
+		if err != nil {
+			log.Panic(err)
+		}
+
+		return cvss.BaseScore()
+
+	case strings.HasPrefix(vector, "CVSS:3.1"):
+		cvss, err := gocvss31.ParseVector(vector)
+
+		if err != nil {
+			log.Panic(err)
+		}
+
+		return cvss.BaseScore()
+
+	case strings.HasPrefix(vector, "CVSS:4.0"):
+		cvss, err := gocvss40.ParseVector(vector)
+
+		if err != nil {
+			log.Panic(err)
+		}
+
+		return cvss.Score()
+	}
 }

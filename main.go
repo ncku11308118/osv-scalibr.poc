@@ -18,7 +18,7 @@ import (
 )
 
 func main() {
-	// 1. 載入外掛
+	//#region 1. 載入外掛
 	plugins, err := pl.FromNames([]string{
 		"go",                 // go.mod
 		"javascript",         // package.json, package-lock.json
@@ -31,8 +31,9 @@ func main() {
 	if err != nil {
 		log.Panic(err)
 	}
+	//#endregion
 
-	// 2. 定義環境條件
+	//#region 2. 定義環境條件
 	capabilities := &plugin.Capabilities{
 		OS:            plugin.OSLinux,
 		DirectFS:      true,
@@ -40,14 +41,16 @@ func main() {
 		Network:       plugin.NetworkOnline, // Plugin 高度依賴遠端服務
 		// Network:       plugin.NetworkOffline, // Plugin 支援離線掃描
 	}
+	//#endregion
 
-	// 3. 設定掃描參數和目標路徑
+	//#region 3. 設定掃描參數和目標路徑
 	cfg := &scalibr.ScanConfig{
 		ScanRoots: scalibrfs.RealFSScanRoots("."), // 目標路徑
 		Plugins:   plugin.FilterByCapabilities(plugins, capabilities),
 	}
+	//#endregion
 
-	// 4. 執行掃描
+	//#region 4. 執行掃描
 	results := scalibr.New().Scan(context.Background(), cfg)
 
 	log.Println(len(results.Inventory.Packages), "packages found")
@@ -57,8 +60,9 @@ func main() {
 			cmp.Compare(a.Vulnerability.Id, b.Vulnerability.Id),
 		)
 	})
+	//#endregion
 
-	// 5. 製表
+	//#region 5. 製表
 	table := tablewriter.NewTable(
 		os.Stdout,
 		tablewriter.WithRenderer(renderer.NewBlueprint(tw.Rendition{
@@ -90,4 +94,5 @@ func main() {
 	}
 
 	table.Render()
+	//#endregion
 }

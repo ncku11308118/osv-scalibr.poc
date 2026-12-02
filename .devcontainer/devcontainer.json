@@ -19,7 +19,11 @@
 		"vscode": {
 			"extensions": [
 				"golang.go"
-			]
+			],
+
+			"settings": {
+				"editor.foldingStrategy": "indentation"
+			}
 		}
 	}
 }
